@@ -38,6 +38,7 @@ interface Reference {
 interface Allowance {
 	payment: string | null;
 	source: string | null;
+	sum: string | null;
 	times: string | null;
 }
 

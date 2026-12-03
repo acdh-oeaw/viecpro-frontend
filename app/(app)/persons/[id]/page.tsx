@@ -322,6 +322,7 @@ export default async function PersonPage(props: Readonly<PersonPageProps>): Prom
 									[
 										{ value: "times", label: t("allowance-times") },
 										{ value: "payment", label: t("allowance-payment") },
+										{ value: "sum", label: t("allowance-sum") },
 										{ value: "source", label: t("allowance-source") },
 									],
 								],
@@ -709,6 +710,12 @@ export default async function PersonPage(props: Readonly<PersonPageProps>): Prom
 											field: "payment",
 											label: t("allowance-payment"),
 											sort: "payment",
+											order: "string",
+										},
+										{
+											field: "sum",
+											label: t("allowance-sum"),
+											sort: "sum",
 											order: "string",
 										},
 										{
