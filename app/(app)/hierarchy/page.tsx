@@ -89,6 +89,7 @@ async function SearchPanel(props: SearchPanelProps): Promise<ReactNode> {
 		}
 
 		switch (searchFilters.kind!) {
+			case "court":
 			case "institution": {
 				return [
 					{ id: "default", label: t("graph.institution-default") },

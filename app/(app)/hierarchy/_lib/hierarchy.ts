@@ -16,7 +16,11 @@ export const graphs = {
 
 export const SearchFiltersSchema = v.pipe(
 	v.object({
-		kind: v.optional(v.picklist(["institution", "person", "function"])),
+		/**
+		 * Courts are institutions in the backend, but we keep the "court" kind so we can link back
+		 * to the court details page without an additional lookup request.
+		 */
+		kind: v.optional(v.picklist(["court", "institution", "person", "function"])),
 		id: v.optional(v.pipe(v.string(), v.transform(Number), v.number(), v.integer(), v.minValue(1))),
 		direction: v.optional(v.picklist(["up", "down"]), defaultSearchFilters.direction),
 		graph: v.optional(v.string(), defaultSearchFilters.graph),
@@ -24,6 +28,7 @@ export const SearchFiltersSchema = v.pipe(
 	v.check((input) => {
 		/** @see https://github.com/acdh-oeaw/viecpro-backend-devops/blob/main/viecpro_hierarchy/api_views.py */
 		switch (input.kind) {
+			case "court":
 			case "institution": {
 				return v.safeParse(v.picklist(graphs.institution), input.graph).success;
 			}
@@ -70,6 +75,7 @@ interface GraphData {
 }
 
 const kinds = {
+	court: "Institution",
 	person: "Person",
 	institution: "Institution",
 	function: "Funktion",
