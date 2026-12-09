@@ -21,7 +21,6 @@
 	"AppHeader": {
 		"links": {
 			"documentation": "Dokumentation",
-			"hierarchy": "Hierarchie",
 			"home": "Startseite",
 			"search": "Datenbank"
 		},
@@ -52,7 +51,6 @@
 		"file-xlsx": "Excel-Datei",
 		"function": "Funktion",
 		"hierarchy": "Hierarchie",
-		"hierarchy-visualisation": "Hierarchie-Visualisierung",
 		"kind": "Entität",
 		"locations": "Standorte",
 		"name": "Name",
@@ -77,40 +75,6 @@
 	"Error": {
 		"something-went-wrong": "Etwas ist schief gelaufen!",
 		"try-again": "Erneut versuchen"
-	},
-	"HierarchyPage": {
-		"direction": {
-			"down": "Nach unten",
-			"label": "Hierarchie",
-			"up": "Nach oben"
-		},
-		"entity-combobox": {
-			"clear": "Zurücksetzen",
-			"label": "Entität",
-			"open": "Öffnen"
-		},
-		"graph": {
-			"function-default": "Institutionshierarchie",
-			"function-with-persons": "Amt und Personen",
-			"institution-default": "Institutionen",
-			"institution-with-functions": "Institutionen mit Funktionen",
-			"institution-with-functions-persons": "Institutionen mit Funktionen und Personen",
-			"label": "Graph",
-			"none": "Nichts ausgewählt",
-			"person-default": "Personen mit Funktionen und Institutionen"
-		},
-		"legend": {
-			"function": "Funktion",
-			"institution": "Institution",
-			"person": "Person",
-			"title": "Legende"
-		},
-		"meta": {
-			"title": "Hierarchie"
-		},
-		"nothing-selected": "Bitte wählen Sie eine Entität aus.",
-		"title": "Hierarchie",
-		"view-details": "Zur Detail-Seite"
 	},
 	"ImprintPage": {
 		"meta": {
@@ -138,7 +102,6 @@
 		"file-xlsx": "Excel-Datei",
 		"function": "Funktion",
 		"hierarchy": "Hierarchie",
-		"hierarchy-visualisation": "Hierarchie-Visualisierung",
 		"institution": "Institution",
 		"kind": "Entität",
 		"locations": "Standorte",
@@ -201,7 +164,6 @@
 		"first-name": "Vorname",
 		"function": "Funktion",
 		"gender": "Geschlecht",
-		"hierarchy-visualisation": "Hierarchie-Visualisierung",
 		"honorary-titles": "Adelsstand und Auszeichnungen",
 		"in-place": "in <place></place>",
 		"kind": "Entität",
@@ -241,7 +203,6 @@
 		"file-json": "JSON-Datei",
 		"file-xlsx": "Excel-Datei",
 		"function": "Funktion",
-		"hierarchy-visualisation": "Hierarchie-Visualisierung",
 		"institution-relations": "Bezüge zu Institutionen",
 		"kind": "Entität",
 		"latitude": "Breitengrad",
