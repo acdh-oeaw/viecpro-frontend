@@ -50,7 +50,6 @@ jobs:
         os: [ubuntu-26.04]
 
     env:
-      NEXT_PUBLIC_API_BASE_URL: "${{ vars.NEXT_PUBLIC_API_BASE_URL }}"
       NEXT_PUBLIC_APP_BASE_URL: "http://localhost:3000"
       NEXT_PUBLIC_MATOMO_BASE_URL: "${{ vars.NEXT_PUBLIC_MATOMO_BASE_URL }}"
       NEXT_PUBLIC_MATOMO_ID: "${{ vars.NEXT_PUBLIC_MATOMO_ID }}"

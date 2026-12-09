@@ -1,12 +1,6 @@
-import {
-	createUrl,
-	createUrlSearchParams,
-	groupBy,
-	isNonEmptyArray,
-	isNonEmptyString,
-} from "@acdh-oeaw/lib";
+import { createUrl, groupBy, isNonEmptyArray, isNonEmptyString } from "@acdh-oeaw/lib";
 import slugify from "@sindresorhus/slugify";
-import { InfoIcon, NetworkIcon, StickyNoteIcon } from "lucide-react";
+import { InfoIcon, StickyNoteIcon } from "lucide-react";
 import type { Metadata, ResolvingMetadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -19,11 +13,9 @@ import { getInstitution } from "#/app/(app)/institutions/[id]/_lib/data.ts";
 import { StatusIndicator } from "#/app/(app)/search/_components/status-indicator.tsx";
 import { Collapsible } from "#/components/collapsible.tsx";
 import { DownloadMenu } from "#/components/download-menu.tsx";
-import { Link } from "#/components/link.tsx";
 import { MainContent } from "#/components/main-content.tsx";
 import { PopoverNote } from "#/components/popover-note.tsx";
 import { SortableTable } from "#/components/sortable-table.tsx";
-import { Tooltip, TooltipTrigger } from "#/components/tooltip.tsx";
 import { env } from "#/config/env.config.ts";
 import { createFullUrl } from "#/lib/create-full-url.ts";
 import { parseLinks } from "#/lib/parse-links.ts";
@@ -134,17 +126,6 @@ export default async function InstitutionPage(
 						>
 							{data.notes}
 						</PopoverNote>
-
-						<TooltipTrigger>
-							<Link
-								className="inline-flex items-center gap-x-2 rounded-md border border-brand-200 bg-brand-50 p-2 text-sm font-medium text-brand-600 transition hover:bg-brand-100 focus-visible:focus-outline focus-visible:focus-outline-offset-0 pressed:bg-brand-200"
-								href={`/hierarchy?${String(createUrlSearchParams({ kind: "institution", id }))}`}
-							>
-								<NetworkIcon className="size-5 shrink-0 text-brand-500" />
-								<span className="sr-only">{t("hierarchy-visualisation")}</span>
-							</Link>
-							<Tooltip placement="bottom">{t("hierarchy-visualisation")}</Tooltip>
-						</TooltipTrigger>
 
 						<PopoverNote
 							label={

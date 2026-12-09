@@ -41,7 +41,6 @@ export const env = createEnv({
 		},
 		public(input) {
 			const Schema = v.object({
-				NEXT_PUBLIC_API_BASE_URL: v.pipe(v.string(), v.url()),
 				NEXT_PUBLIC_APP_BASE_URL: v.pipe(v.string(), v.url()),
 				NEXT_PUBLIC_BOTS: v.optional(v.picklist(["disabled", "enabled"]), "disabled"),
 				NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: v.optional(v.string()),
@@ -75,7 +74,6 @@ export const env = createEnv({
 	environment: {
 		BUILD_MODE: process.env.BUILD_MODE,
 		CI: process.env.CI,
-		NEXT_PUBLIC_API_BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL,
 		NEXT_PUBLIC_APP_BASE_URL: process.env.NEXT_PUBLIC_APP_BASE_URL,
 		NEXT_PUBLIC_BOTS: process.env.NEXT_PUBLIC_BOTS,
 		NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,

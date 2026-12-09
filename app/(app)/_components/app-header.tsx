@@ -26,12 +26,6 @@ export function AppHeader(): ReactNode {
 			label: t("links.search"),
 			isCurrent: "group",
 		},
-		hierarchy: {
-			type: "link",
-			href: createHref({ pathname: "/hierarchy" }),
-			label: t("links.hierarchy"),
-			isCurrent: "exact",
-		},
 		documentation: {
 			type: "link",
 			href: createHref({ pathname: "/documentation" }),
