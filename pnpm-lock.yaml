@@ -199,8 +199,8 @@ importers:
         specifier: ^0.1.0
         version: 0.1.0
       '@acdh-oeaw/typesense-lib':
-        specifier: ^0.1.0
-        version: 0.1.0(valibot@1.6.0(typescript@7.0.2))
+        specifier: ^0.2.0
+        version: 0.2.0(valibot@1.6.0(typescript@7.0.2))
       '@acdh-oeaw/validate-env':
         specifier: ^0.4.0
         version: 0.4.0(typescript@7.0.2)
@@ -385,8 +385,8 @@ packages:
     resolution: {integrity: sha512-raVq99q1TyJSbQ2bQGDTaWCqbaKQG1Uj5sythsDj5qMZJURrpujGzJ8nC4RRRX1bLb5t3Xbm4MDL4JT51JqA5Q==}
     engines: {node: '>=22', pnpm: 9.x}
 
-  '@acdh-oeaw/typesense-lib@0.1.0':
-    resolution: {integrity: sha512-DWQW+3Y566X+NxaWFCyugUXua4iPhY7BJcAHOAECG80b6hZWksV4+C/++IYxUm60Y9cUHAG7tAbCejgTc/T2GA==}
+  '@acdh-oeaw/typesense-lib@0.2.0':
+    resolution: {integrity: sha512-Sv+17Bw+0+VQSqyU8lQZz2oma2FIVgVKzss9NUYt9J2CMrFkEVNmwDaOqlzSntiv47HNzNPqskCwOErpgCrbSA==}
     peerDependencies:
       valibot: ^1.6.0
 
@@ -3271,7 +3271,7 @@ snapshots:
     dependencies:
       clsx: 2.1.1
 
-  '@acdh-oeaw/typesense-lib@0.1.0(valibot@1.6.0(typescript@7.0.2))':
+  '@acdh-oeaw/typesense-lib@0.2.0(valibot@1.6.0(typescript@7.0.2))':
     dependencies:
       valibot: 1.6.0(typescript@7.0.2)
 

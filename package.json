@@ -33,7 +33,7 @@
 		"@acdh-oeaw/lib": "^0.3.7",
 		"@acdh-oeaw/mdx-lib": "^0.2.0",
 		"@acdh-oeaw/style-variants": "^0.1.0",
-		"@acdh-oeaw/typesense-lib": "^0.1.0",
+		"@acdh-oeaw/typesense-lib": "^0.2.0",
 		"@acdh-oeaw/validate-env": "^0.4.0",
 		"@react-aria/utils": "^3.34.1",
 		"@sindresorhus/slugify": "^4.0.1",

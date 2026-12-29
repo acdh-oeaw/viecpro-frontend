@@ -12,6 +12,9 @@ lockfile:
 
 minimumReleaseAge: 720
 
+minimumReleaseAgeExclude:
+  - '@acdh-oeaw/typesense-lib'
+
 saveTypes: true
 
 shellEmulator: true

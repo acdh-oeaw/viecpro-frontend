@@ -66,7 +66,7 @@ export function SearchSidePanel(props: SearchSidePanelProps): ReactNode {
 	);
 
 	function onFacetChange(name: string, value: string, isSelected: boolean): void {
-		const values: Array<string> = optimisticSearchFilters[name as FacetField];
+		const values = optimisticSearchFilters[name as FacetField];
 		const nextValues = isSelected
 			? values.concat(value)
 			: values.filter((v) => {

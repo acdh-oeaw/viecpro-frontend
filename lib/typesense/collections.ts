@@ -18,7 +18,8 @@ const optionalString = v.nullish(v.string());
 /** Unix timestamp in seconds. */
 const timestamp = v.pipe(v.number(), v.integer());
 
-const status = v.picklist(["gelb", "grün", "rot"]);
+/** The input is any string, so search params can be used as filters, and unknown values match nothing. */
+const status = v.pipe(v.string(), v.picklist(["gelb", "grün", "rot"]));
 
 const entity = v.object({
 	id: v.number(),

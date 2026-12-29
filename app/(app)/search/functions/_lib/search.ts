@@ -1,4 +1,3 @@
-import { range } from "@acdh-oeaw/lib";
 import { type FacetQuery, defineSearch } from "@acdh-oeaw/typesense-lib";
 import * as v from "valibot";
 
@@ -52,32 +51,14 @@ export function getSearchFilters(searchParams: SearchParams): SearchFilters {
 	return v.parse(SearchFiltersSchema, searchParams);
 }
 
-/** Maximum number of documents typesense returns per page. */
-const maxPerPage = 250;
+async function getIds(hits: AsyncIterable<{ document: { id: string } }>): Promise<Array<string>> {
+	const ids: Array<string> = [];
 
-interface IdSearchResult {
-	found: number;
-	hits: Array<{ document: { id: string } }>;
-}
-
-/**
- * Collects the ids of all matching documents across all result pages.
- */
-async function getMatchingIds(
-	searchPages: (pages: Array<number>) => Promise<Array<IdSearchResult>>,
-): Promise<Array<string>> {
-	const results = await searchPages([1]);
-	const pages = Math.ceil(results[0]!.found / maxPerPage);
-
-	if (pages > 1) {
-		results.push(...(await searchPages(range(2, pages))));
+	for await (const { document } of hits) {
+		ids.push(document.id);
 	}
 
-	return results.flatMap((result) => {
-		return result.hits.map((hit) => {
-			return hit.document.id;
-		});
-	});
+	return ids;
 }
 
 /**
@@ -95,32 +76,16 @@ async function getTextMatches(searchFilters: SearchFilters) {
 	}
 
 	const [functionIds, termIds] = await Promise.all([
-		getMatchingIds((pages) => {
-			return client.multiSearch(
-				pages.map((page) => {
-					return defineSearch(functionsCollection, {
-						q,
-						queryBy: ["name"],
-						includeFields: ["id"],
-						page,
-						perPage: maxPerPage,
-					});
-				}),
-			);
-		}),
-		getMatchingIds((pages) => {
-			return client.multiSearch(
-				pages.map((page) => {
-					return defineSearch(functionTermsCollection, {
-						q,
-						queryBy: ["name", "synonyms"],
-						includeFields: ["id"],
-						page,
-						perPage: maxPerPage,
-					});
-				}),
-			);
-		}),
+		getIds(
+			client
+				.collection(functionsCollection)
+				.searchAll({ q, queryBy: ["name"], includeFields: ["id"] }),
+		),
+		getIds(
+			client
+				.collection(functionTermsCollection)
+				.searchAll({ q, queryBy: ["name", "synonyms"], includeFields: ["id"] }),
+		),
 	]);
 
 	return { functionIds, termIds };
@@ -169,33 +134,23 @@ export async function getFunctionTerms(
 	ids: Iterable<string>,
 ): Promise<Map<FunctionalTerm["id"], FunctionalTerm>> {
 	const uniqueIds = Array.from(new Set(ids));
+	const terms = new Map<FunctionalTerm["id"], FunctionalTerm>();
 
 	if (uniqueIds.length === 0) {
-		return new Map();
+		return terms;
 	}
 
-	const results = await client.multiSearch(
-		range(1, Math.ceil(uniqueIds.length / maxPerPage)).map((page) => {
-			const ids = uniqueIds.slice((page - 1) * maxPerPage, page * maxPerPage);
+	for await (const { document } of client.collection(functionTermsCollection).searchAll({
+		q: "*",
+		queryBy: [],
+		filterBy: (f) => {
+			return f.in("id", uniqueIds);
+		},
+	})) {
+		terms.set(document.id, document);
+	}
 
-			return defineSearch(functionTermsCollection, {
-				q: "*",
-				queryBy: [],
-				filterBy: (f) => {
-					return f.in("id", ids);
-				},
-				perPage: maxPerPage,
-			});
-		}),
-	);
-
-	return new Map(
-		results.flatMap((result) => {
-			return result.hits.map((hit) => {
-				return [hit.document.id, hit.document] as const;
-			});
-		}),
-	);
+	return terms;
 }
 
 /** The function terms of a generic term, in alphabetical order. */

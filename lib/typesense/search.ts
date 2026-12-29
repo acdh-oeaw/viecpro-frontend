@@ -24,21 +24,9 @@ export interface SearchResults<TDocument extends object, TFacetField extends str
 	facets: Record<TFacetField, Array<FacetValueCount>>;
 }
 
-/** Selected facet values in search params. Typesense cannot filter by values which contain backticks. */
+/** Selected facet values in search params. */
 export const FacetValuesSchema = v.fallback(
-	v.pipe(
-		v.unknown(),
-		v.transform(ensureArray),
-		v.array(v.string()),
-		v.filterItems((value) => {
-			return !value.includes("`");
-		}),
-	),
-	[],
-);
-
-export const StatusFacetValuesSchema = v.fallback(
-	v.pipe(v.unknown(), v.transform(ensureArray), v.array(v.picklist(["gelb", "grün", "rot"]))),
+	v.pipe(v.unknown(), v.transform(ensureArray), v.array(v.string())),
 	[],
 );
 

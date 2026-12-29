@@ -1,5 +1,10 @@
 import { range } from "@acdh-oeaw/lib";
-import { type FacetQuery, defineSearch } from "@acdh-oeaw/typesense-lib";
+import {
+	type FacetQuery,
+	type FacetsOf,
+	defineSearch,
+	getFacetFilter,
+} from "@acdh-oeaw/typesense-lib";
 import { getFormatter, getTranslations } from "next-intl/server";
 import * as v from "valibot";
 
@@ -18,7 +23,6 @@ import { UnsupportedError } from "#/lib/typesense/errors.ts";
 import {
 	type SearchResults as BaseSearchResults,
 	FacetValuesSchema,
-	StatusFacetValuesSchema,
 	createDateRangeFilter,
 	createFacetValueCounts,
 	createSearchResults,
@@ -65,7 +69,7 @@ export const SearchFiltersSchema = v.pipe(
 		"empty-date": v.fallback(v.picklist(["include", "omit"]), "include"),
 
 		category: FacetValuesSchema,
-		status: StatusFacetValuesSchema,
+		status: FacetValuesSchema,
 		type: FacetValuesSchema,
 	}),
 
@@ -87,6 +91,14 @@ export function getSearchFilters(searchParams: SearchParams): SearchFilters {
 	return v.parse(SearchFiltersSchema, searchParams);
 }
 
+function getFacets(searchFilters: SearchFilters) {
+	return {
+		category: { mode: "or", selected: searchFilters.category },
+		status: { mode: "or", selected: searchFilters.status },
+		type: { mode: "or", selected: searchFilters.type },
+	} as const satisfies FacetsOf<(typeof institutionsCollection)["fields"]>;
+}
+
 function search(
 	searchFilters: SearchFilters,
 	options: { facetQuery?: FacetQuery<FacetField>; page?: number; perPage: number },
@@ -97,11 +109,7 @@ function search(
 		filterBy: (f) => {
 			return createDateRangeFilter(f, searchFilters);
 		},
-		facets: {
-			category: { mode: "or", selected: searchFilters.category },
-			status: { mode: "or", selected: searchFilters.status },
-			type: { mode: "or", selected: searchFilters.type },
-		},
+		facets: getFacets(searchFilters),
 		maxFacetValues,
 		sortBy: [{ field: searchFilters.sort, order: searchFilters["sort-direction"] }],
 		...options,
@@ -161,9 +169,7 @@ export async function downloadCollection(
 				filterBy: (f) => {
 					return f.and(
 						createDateRangeFilter(f, searchFilters),
-						...institutionsCollection.facetFields.map((field) => {
-							return searchFilters[field].length > 0 && f.in(field, searchFilters[field]);
-						}),
+						getFacetFilter(institutionsCollection, getFacets(searchFilters)),
 					);
 				},
 				sortBy: [{ field: searchFilters.sort, order: searchFilters["sort-direction"] }],

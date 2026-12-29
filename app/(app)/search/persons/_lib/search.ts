@@ -1,5 +1,10 @@
 import { range } from "@acdh-oeaw/lib";
-import { type FacetQuery, defineSearch } from "@acdh-oeaw/typesense-lib";
+import {
+	type FacetQuery,
+	type FacetsOf,
+	defineSearch,
+	getFacetFilter,
+} from "@acdh-oeaw/typesense-lib";
 import { getFormatter, getTranslations } from "next-intl/server";
 import * as v from "valibot";
 
@@ -18,7 +23,6 @@ import { UnsupportedError } from "#/lib/typesense/errors.ts";
 import {
 	type SearchResults as BaseSearchResults,
 	FacetValuesSchema,
-	StatusFacetValuesSchema,
 	createDateRangeFilter,
 	createFacetValueCounts,
 	createSearchResults,
@@ -67,7 +71,7 @@ export const SearchFiltersSchema = v.pipe(
 		functions: FacetValuesSchema,
 		gender: FacetValuesSchema,
 		institutions: FacetValuesSchema,
-		status: StatusFacetValuesSchema,
+		status: FacetValuesSchema,
 	}),
 
 	v.transform((value) => {
@@ -88,6 +92,15 @@ export function getSearchFilters(searchParams: SearchParams): SearchFilters {
 	return v.parse(SearchFiltersSchema, searchParams);
 }
 
+function getFacets(searchFilters: SearchFilters) {
+	return {
+		functions: { mode: "or", selected: searchFilters.functions },
+		gender: { mode: "or", selected: searchFilters.gender },
+		institutions: { mode: "or", selected: searchFilters.institutions },
+		status: { mode: "or", selected: searchFilters.status },
+	} as const satisfies FacetsOf<(typeof personsCollection)["fields"]>;
+}
+
 function search(
 	searchFilters: SearchFilters,
 	options: { facetQuery?: FacetQuery<FacetField>; page?: number; perPage: number },
@@ -98,12 +111,7 @@ function search(
 		filterBy: (f) => {
 			return createDateRangeFilter(f, searchFilters);
 		},
-		facets: {
-			functions: { mode: "or", selected: searchFilters.functions },
-			gender: { mode: "or", selected: searchFilters.gender },
-			institutions: { mode: "or", selected: searchFilters.institutions },
-			status: { mode: "or", selected: searchFilters.status },
-		},
+		facets: getFacets(searchFilters),
 		maxFacetValues,
 		sortBy: [{ field: searchFilters.sort, order: searchFilters["sort-direction"] }],
 		...options,
@@ -163,9 +171,7 @@ export async function downloadCollection(
 				filterBy: (f) => {
 					return f.and(
 						createDateRangeFilter(f, searchFilters),
-						...personsCollection.facetFields.map((field) => {
-							return searchFilters[field].length > 0 && f.in(field, searchFilters[field]);
-						}),
+						getFacetFilter(personsCollection, getFacets(searchFilters)),
 					);
 				},
 				sortBy: [{ field: searchFilters.sort, order: searchFilters["sort-direction"] }],
