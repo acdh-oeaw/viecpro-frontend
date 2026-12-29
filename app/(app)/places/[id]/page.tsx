@@ -7,7 +7,6 @@ import { notFound } from "next/navigation";
 import { Fragment, type ReactNode } from "react";
 import { JsonLd } from "react-schemaorg";
 import type { Place } from "schema-dts";
-import { Errors } from "typesense";
 
 import { PointMap } from "#/app/(app)/places/[id]/_components/point-map-loader.tsx";
 import { getPlace } from "#/app/(app)/places/[id]/_lib/data.ts";
@@ -26,12 +25,7 @@ interface PlacePageProps {
 	}>;
 }
 
-export async function generateMetadata(
-	props: Readonly<PlacePageProps>,
-	_parent: ResolvingMetadata,
-): Promise<Metadata> {
-	const { params } = props;
-
+async function getData(params: PlacePageProps["params"]) {
 	const { id: _id } = await params;
 	const id = decodeURIComponent(_id);
 
@@ -39,13 +33,20 @@ export async function generateMetadata(
 		notFound();
 	}
 
-	const data = await getPlace(id).catch((error: unknown) => {
-		if (error instanceof Errors.ObjectNotFound) {
-			notFound();
-		}
+	const data = await getPlace(id);
 
-		throw error;
-	});
+	if (data == null) {
+		notFound();
+	}
+
+	return data;
+}
+
+export async function generateMetadata(
+	props: Readonly<PlacePageProps>,
+	_parent: ResolvingMetadata,
+): Promise<Metadata> {
+	const data = await getData(props.params);
 
 	const metadata: Metadata = {
 		title: data.name,
@@ -55,21 +56,10 @@ export async function generateMetadata(
 }
 
 export default async function PlacePage(props: Readonly<PlacePageProps>): Promise<ReactNode> {
-	const { params } = props;
-
-	const { id: _id } = await params;
-	const id = decodeURIComponent(_id);
-
 	const t = await getTranslations("PlacePage");
 	const format = await getFormatter();
 
-	const data = await getPlace(id).catch((error: unknown) => {
-		if (error instanceof Errors.ObjectNotFound) {
-			notFound();
-		}
-
-		throw error;
-	});
+	const data = await getData(props.params);
 
 	const href = String(
 		createUrl({

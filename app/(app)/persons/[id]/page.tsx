@@ -7,7 +7,6 @@ import { notFound } from "next/navigation";
 import { Fragment, type ReactNode } from "react";
 import { JsonLd } from "react-schemaorg";
 import type { Person } from "schema-dts";
-import { Errors } from "typesense";
 
 import { getPerson } from "#/app/(app)/persons/[id]/_lib/data.ts";
 import { StatusIndicator } from "#/app/(app)/search/_components/status-indicator.tsx";
@@ -27,12 +26,7 @@ interface PersonPageProps {
 	}>;
 }
 
-export async function generateMetadata(
-	props: Readonly<PersonPageProps>,
-	_parent: ResolvingMetadata,
-): Promise<Metadata> {
-	const { params } = props;
-
+async function getData(params: PersonPageProps["params"]) {
 	const { id: _id } = await params;
 	const id = decodeURIComponent(_id);
 
@@ -40,13 +34,20 @@ export async function generateMetadata(
 		notFound();
 	}
 
-	const data = await getPerson(id).catch((error: unknown) => {
-		if (error instanceof Errors.ObjectNotFound) {
-			notFound();
-		}
+	const data = await getPerson(id);
 
-		throw error;
-	});
+	if (data == null) {
+		notFound();
+	}
+
+	return data;
+}
+
+export async function generateMetadata(
+	props: Readonly<PersonPageProps>,
+	_parent: ResolvingMetadata,
+): Promise<Metadata> {
+	const data = await getData(props.params);
 
 	const metadata: Metadata = {
 		title: [data.firstName, data.name].filter(isNonEmptyString).join(" "),
@@ -56,21 +57,10 @@ export async function generateMetadata(
 }
 
 export default async function PersonPage(props: Readonly<PersonPageProps>): Promise<ReactNode> {
-	const { params } = props;
-
-	const { id: _id } = await params;
-	const id = decodeURIComponent(_id);
-
 	const t = await getTranslations("PersonPage");
 	const format = await getFormatter();
 
-	const data = await getPerson(id).catch((error: unknown) => {
-		if (error instanceof Errors.ObjectNotFound) {
-			notFound();
-		}
-
-		throw error;
-	});
+	const data = await getData(props.params);
 
 	const href = String(
 		createUrl({
@@ -331,9 +321,11 @@ export default async function PersonPage(props: Readonly<PersonPageProps>): Prom
 									<dt className="text-neutral-600">{t("married-names")}:</dt>
 									<dd>
 										{format.list(
-											data.marriedNames.map((item) => {
-												return item.relationType;
-											}),
+											data.marriedNames
+												.map((item) => {
+													return item.relationType;
+												})
+												.filter(isNonEmptyString),
 										)}
 									</dd>
 								</Fragment>

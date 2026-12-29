@@ -7,7 +7,6 @@ import { notFound } from "next/navigation";
 import { Fragment, type ReactNode } from "react";
 import { JsonLd } from "react-schemaorg";
 import type { Organization } from "schema-dts";
-import { Errors } from "typesense";
 
 import { getCourt } from "#/app/(app)/courts/[id]/_lib/data.ts";
 import { StatusIndicator } from "#/app/(app)/search/_components/status-indicator.tsx";
@@ -27,12 +26,7 @@ interface CourtPageProps {
 	}>;
 }
 
-export async function generateMetadata(
-	props: Readonly<CourtPageProps>,
-	_parent: ResolvingMetadata,
-): Promise<Metadata> {
-	const { params } = props;
-
+async function getData(params: CourtPageProps["params"]) {
 	const { id: _id } = await params;
 	const id = decodeURIComponent(_id);
 
@@ -40,13 +34,20 @@ export async function generateMetadata(
 		notFound();
 	}
 
-	const data = await getCourt(id).catch((error: unknown) => {
-		if (error instanceof Errors.ObjectNotFound) {
-			notFound();
-		}
+	const data = await getCourt(id);
 
-		throw error;
-	});
+	if (data == null) {
+		notFound();
+	}
+
+	return data;
+}
+
+export async function generateMetadata(
+	props: Readonly<CourtPageProps>,
+	_parent: ResolvingMetadata,
+): Promise<Metadata> {
+	const data = await getData(props.params);
 
 	const metadata: Metadata = {
 		title: data.name,
@@ -56,20 +57,9 @@ export async function generateMetadata(
 }
 
 export default async function CourtPage(props: Readonly<CourtPageProps>): Promise<ReactNode> {
-	const { params } = props;
-
-	const { id: _id } = await params;
-	const id = decodeURIComponent(_id);
-
 	const t = await getTranslations("CourtPage");
 
-	const data = await getCourt(id).catch((error: unknown) => {
-		if (error instanceof Errors.ObjectNotFound) {
-			notFound();
-		}
-
-		throw error;
-	});
+	const data = await getData(props.params);
 
 	const href = String(
 		createUrl({

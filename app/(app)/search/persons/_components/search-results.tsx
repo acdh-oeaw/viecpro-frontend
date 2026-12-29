@@ -30,7 +30,7 @@ interface SearchResultsProps {
 	nextPageLabel: string;
 	previousPageLabel: string;
 	searchFilters: SearchFilters;
-	searchResults: SearchResults<Person>;
+	searchResults: SearchResults;
 }
 
 export function SearchResults(props: SearchResultsProps): ReactNode {

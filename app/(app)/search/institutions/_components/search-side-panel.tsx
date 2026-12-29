@@ -12,7 +12,6 @@ import { SidePanelToggle } from "#/app/(app)/search/_components/side-panel-toggl
 import { SidePanel } from "#/app/(app)/search/_components/side-panel.tsx";
 import type {
 	FacetField,
-	Institution,
 	SearchFilters,
 	SearchResults,
 } from "#/app/(app)/search/institutions/_lib/search.ts";
@@ -28,7 +27,7 @@ interface SearchSidePanelProps {
 	label: string;
 	openLabel: string;
 	searchFilters: SearchFilters;
-	searchResults: SearchResults<Institution>;
+	searchResults: SearchResults;
 	searchTextFieldLabel: string;
 	statusFacetFilterLabel: string;
 	statusFacetLabel: string;
@@ -67,7 +66,7 @@ export function SearchSidePanel(props: SearchSidePanelProps): ReactNode {
 	);
 
 	function onFacetChange(name: string, value: string, isSelected: boolean): void {
-		const values = optimisticSearchFilters[name as FacetField];
+		const values: Array<string> = optimisticSearchFilters[name as FacetField];
 		const nextValues = isSelected
 			? values.concat(value)
 			: values.filter((v) => {
@@ -166,7 +165,7 @@ export function SearchSidePanel(props: SearchSidePanelProps): ReactNode {
 					label={categoryFacetLabel}
 					name="category"
 					onFacetChange={onFacetChange}
-					options={searchResults.facets.get("category")!.values}
+					options={searchResults.facets.category}
 					searchFilters={optimisticSearchFilters}
 					selectedKeys={new Set(optimisticSearchFilters.category)}
 				/>
@@ -176,7 +175,7 @@ export function SearchSidePanel(props: SearchSidePanelProps): ReactNode {
 					label={typeFacetLabel}
 					name="type"
 					onFacetChange={onFacetChange}
-					options={searchResults.facets.get("type")!.values}
+					options={searchResults.facets.type}
 					searchFilters={optimisticSearchFilters}
 					selectedKeys={new Set(optimisticSearchFilters.type)}
 				/>
@@ -186,7 +185,7 @@ export function SearchSidePanel(props: SearchSidePanelProps): ReactNode {
 					label={statusFacetLabel}
 					name="status"
 					onFacetChange={onFacetChange}
-					options={searchResults.facets.get("status")!.values}
+					options={searchResults.facets.status}
 					searchFilters={optimisticSearchFilters}
 					selectedKeys={new Set(optimisticSearchFilters.status)}
 				/>

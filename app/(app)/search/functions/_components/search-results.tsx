@@ -4,11 +4,7 @@ import { createUrlSearchParams } from "@acdh-oeaw/lib";
 import { ChevronLeftIcon, ChevronRightIcon, SortAscIcon, SortDescIcon } from "lucide-react";
 import { type ReactNode, useOptimistic, useTransition } from "react";
 
-import type {
-	FunctionalIndexSearchResult,
-	SearchFilters,
-	SearchResults,
-} from "#/app/(app)/search/functions/_lib/search.ts";
+import type { SearchFilters, SearchResults } from "#/app/(app)/search/functions/_lib/search.ts";
 import { Link } from "#/components/link.tsx";
 import { createHref } from "#/lib/create-href.ts";
 import { useRouter } from "#/lib/i18n/navigation.ts";
@@ -24,7 +20,7 @@ interface SearchResultsProps {
 	nextPageLabel: string;
 	previousPageLabel: string;
 	searchFilters: SearchFilters;
-	searchResults: SearchResults<FunctionalIndexSearchResult>;
+	searchResults: SearchResults;
 	termsLabel: string;
 }
 

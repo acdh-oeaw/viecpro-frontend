@@ -7,7 +7,6 @@ import { notFound } from "next/navigation";
 import { Fragment, type ReactNode } from "react";
 import { JsonLd } from "react-schemaorg";
 import type { Organization } from "schema-dts";
-import { Errors } from "typesense";
 
 import { getInstitution } from "#/app/(app)/institutions/[id]/_lib/data.ts";
 import { StatusIndicator } from "#/app/(app)/search/_components/status-indicator.tsx";
@@ -26,12 +25,7 @@ interface InstitutionPageProps {
 	}>;
 }
 
-export async function generateMetadata(
-	props: Readonly<InstitutionPageProps>,
-	_parent: ResolvingMetadata,
-): Promise<Metadata> {
-	const { params } = props;
-
+async function getData(params: InstitutionPageProps["params"]) {
 	const { id: _id } = await params;
 	const id = decodeURIComponent(_id);
 
@@ -39,13 +33,20 @@ export async function generateMetadata(
 		notFound();
 	}
 
-	const data = await getInstitution(id).catch((error: unknown) => {
-		if (error instanceof Errors.ObjectNotFound) {
-			notFound();
-		}
+	const data = await getInstitution(id);
 
-		throw error;
-	});
+	if (data == null) {
+		notFound();
+	}
+
+	return data;
+}
+
+export async function generateMetadata(
+	props: Readonly<InstitutionPageProps>,
+	_parent: ResolvingMetadata,
+): Promise<Metadata> {
+	const data = await getData(props.params);
 
 	const metadata: Metadata = {
 		// oxlint-disable-next-line typescript/prefer-nullish-coalescing, typescript/strict-boolean-expressions
@@ -58,21 +59,10 @@ export async function generateMetadata(
 export default async function InstitutionPage(
 	props: Readonly<InstitutionPageProps>,
 ): Promise<ReactNode> {
-	const { params } = props;
-
-	const { id: _id } = await params;
-	const id = decodeURIComponent(_id);
-
 	const t = await getTranslations("InstitutionPage");
 	const format = await getFormatter();
 
-	const data = await getInstitution(id).catch((error: unknown) => {
-		if (error instanceof Errors.ObjectNotFound) {
-			notFound();
-		}
-
-		throw error;
-	});
+	const data = await getData(props.params);
 
 	const href = String(
 		createUrl({
