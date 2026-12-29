@@ -36,7 +36,7 @@ interface Reference {
 }
 
 interface CourtDetails extends Court {
-	alternativeNames?: Array<RelationShort>;
+	alternativeNames?: Array<string>;
 	expandedName: string;
 	hierarchy: Array<Relation<"institution">> | null;
 	locations: Array<Relation<"place">> | null;

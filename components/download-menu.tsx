@@ -50,9 +50,14 @@ export function DownloadMenu<T extends object>(props: DownloadMenuProps<T>): Rea
 				const sheets: Array<IJsonSheet> = [{ columns, content: [data as IContent], sheet }];
 
 				relations.forEach(([{ label, value }, columns]) => {
-					const content = data[value] as Array<IContent> | undefined;
+					const items = data[value] as Array<IContent | string> | null | undefined;
 
-					if (content != null) {
+					if (items != null) {
+						const content = items.map((item) => {
+							/** Lists of strings, like alternative names, are exported as a single column. */
+							return typeof item === "string" ? { value: item } : item;
+						});
+
 						sheets.push({ columns, content, sheet: label.slice(0, 31) });
 					}
 				});
