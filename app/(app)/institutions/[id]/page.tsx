@@ -2,7 +2,7 @@ import { createUrl, groupBy, isNonEmptyArray, isNonEmptyString } from "@acdh-oea
 import slugify from "@sindresorhus/slugify";
 import { InfoIcon, StickyNoteIcon } from "lucide-react";
 import type { Metadata, ResolvingMetadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Fragment, type ReactNode } from "react";
 import { JsonLd } from "react-schemaorg";
@@ -64,6 +64,7 @@ export default async function InstitutionPage(
 	const id = decodeURIComponent(_id);
 
 	const t = await getTranslations("InstitutionPage");
+	const format = await getFormatter();
 
 	const data = await getInstitution(id).catch((error: unknown) => {
 		if (error instanceof Errors.ObjectNotFound) {
@@ -175,11 +176,7 @@ export default async function InstitutionPage(
 							relations={[
 								[
 									{ value: "alternativeNames", label: t("alternative-names") },
-									[
-										{ value: "relationType", label: t("designation") },
-										{ value: "startDateWritten", label: t("start-date") },
-										{ value: "endDateWritten", label: t("end-date") },
-									],
+									[{ value: "value", label: t("designation") }],
 								],
 								[
 									{ value: "hierarchy", label: t("hierarchy") },
@@ -236,31 +233,7 @@ export default async function InstitutionPage(
 							isDisabled={!isNonEmptyArray(data.alternativeNames)}
 							label={t("alternative-names")}
 						>
-							<SortableTable
-								columns={[
-									{
-										field: "relationType",
-										label: t("designation"),
-										sort: "relationType",
-										order: "string",
-									},
-									{
-										field: "startDateWritten",
-										label: t("start-date"),
-										sort: "startDate",
-										order: "number",
-									},
-									{
-										field: "endDateWritten",
-										label: t("end-date"),
-										sort: "endDate",
-										order: "number",
-									},
-								]}
-								nextPageLabel={t("next-page")}
-								previousPageLabel={t("previous-page")}
-								rows={data.alternativeNames ?? []}
-							/>
+							{format.list(data.alternativeNames ?? [])}
 						</Collapsible>
 
 						<Collapsible isDisabled={!isNonEmptyArray(data.references)} label={t("references")}>

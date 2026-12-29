@@ -36,7 +36,7 @@ interface Reference {
 }
 
 interface InstitutionDetails extends Institution {
-	alternativeNames?: Array<RelationShort>;
+	alternativeNames?: Array<string>;
 	hierarchy: Array<Relation<"institution">> | null;
 	locations: Array<Relation<"place">> | null;
 	notes: string;

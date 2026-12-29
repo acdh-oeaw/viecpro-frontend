@@ -168,11 +168,7 @@ export default async function PlacePage(props: Readonly<PlacePageProps>): Promis
 							relations={[
 								[
 									{ value: "alternativeNames", label: t("alternative-names") },
-									[
-										{ value: "relationType", label: t("designation") },
-										{ value: "startDateWritten", label: t("start-date") },
-										{ value: "endDateWritten", label: t("end-date") },
-									],
+									[{ value: "value", label: t("designation") }],
 								],
 								[
 									{ value: "institutionRelations", label: t("institution-relations") },
