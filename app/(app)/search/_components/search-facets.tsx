@@ -7,30 +7,26 @@ import { Button, Input, Label, SearchField } from "react-aria-components";
 
 import type {
 	FacetField as CourtFacetField,
-	FacetValueCount as CourtFacetValueCount,
 	SearchFilters as CourtSearchFilters,
 } from "#/app/(app)/search/courts/_lib/search.ts";
 import type {
 	FacetField as FunctionFacetField,
-	FacetValueCount as FunctionFacetValueCount,
 	SearchFilters as FunctionSearchFilters,
 } from "#/app/(app)/search/functions/_lib/search.ts";
 import type {
 	FacetField as InstitutionFacetField,
-	FacetValueCount as InstitutionFacetValueCount,
 	SearchFilters as InstitutionSearchFilters,
 } from "#/app/(app)/search/institutions/_lib/search.ts";
 import type {
 	FacetField as PersonFacetField,
-	FacetValueCount as PersonFacetValueCount,
 	SearchFilters as PersonSearchFilters,
 } from "#/app/(app)/search/persons/_lib/search.ts";
 import type {
 	FacetField as PlaceFacetField,
-	FacetValueCount as PlaceFacetValueCount,
 	SearchFilters as PlaceSearchFilters,
 } from "#/app/(app)/search/places/_lib/search.ts";
 import { defaultFacets, maxFacets } from "#/config/search.config.ts";
+import type { FacetValueCount } from "#/lib/typesense/search.ts";
 
 /**
  * Lazy-load search modules, so the typesense client is not included in the initial client bundle.
@@ -53,14 +49,6 @@ const searchModules = {
 	},
 };
 
-// FIXME: shared types
-type FacetValueCount =
-	| CourtFacetValueCount
-	| FunctionFacetValueCount
-	| InstitutionFacetValueCount
-	| PersonFacetValueCount
-	| PlaceFacetValueCount;
-
 type SearchFacetsProps = {
 	filterLabel: ReactNode;
 	label: ReactNode;
@@ -68,35 +56,35 @@ type SearchFacetsProps = {
 } & (
 	| {
 			kind: "court";
-			options: Array<CourtFacetValueCount>;
+			options: Array<FacetValueCount>;
 			name: CourtFacetField;
 			searchFilters: CourtSearchFilters;
 			onFacetChange: (name: CourtFacetField, value: string, isSelected: boolean) => void;
 	  }
 	| {
 			kind: "function";
-			options: Array<FunctionFacetValueCount>;
+			options: Array<FacetValueCount>;
 			name: FunctionFacetField;
 			searchFilters: FunctionSearchFilters;
 			onFacetChange: (name: FunctionFacetField, value: string, isSelected: boolean) => void;
 	  }
 	| {
 			kind: "institution";
-			options: Array<InstitutionFacetValueCount>;
+			options: Array<FacetValueCount>;
 			name: InstitutionFacetField;
 			searchFilters: InstitutionSearchFilters;
 			onFacetChange: (name: InstitutionFacetField, value: string, isSelected: boolean) => void;
 	  }
 	| {
 			kind: "person";
-			options: Array<PersonFacetValueCount>;
+			options: Array<FacetValueCount>;
 			name: PersonFacetField;
 			searchFilters: PersonSearchFilters;
 			onFacetChange: (name: PersonFacetField, value: string, isSelected: boolean) => void;
 	  }
 	| {
 			kind: "place";
-			options: Array<PlaceFacetValueCount>;
+			options: Array<FacetValueCount>;
 			name: PlaceFacetField;
 			searchFilters: PlaceSearchFilters;
 			onFacetChange: (name: PlaceFacetField, value: string, isSelected: boolean) => void;

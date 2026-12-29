@@ -32,7 +32,7 @@ interface SearchResultsProps {
 	nextPageLabel: string;
 	previousPageLabel: string;
 	searchFilters: SearchFilters;
-	searchResults: SearchResults<Court>;
+	searchResults: SearchResults;
 }
 
 export function SearchResults(props: SearchResultsProps): ReactNode {

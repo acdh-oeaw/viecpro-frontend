@@ -33,6 +33,7 @@
 		"@acdh-oeaw/lib": "^0.3.7",
 		"@acdh-oeaw/mdx-lib": "^0.2.0",
 		"@acdh-oeaw/style-variants": "^0.1.0",
+		"@acdh-oeaw/typesense-lib": "^0.2.0",
 		"@acdh-oeaw/validate-env": "^0.4.0",
 		"@react-aria/utils": "^3.34.1",
 		"@sindresorhus/slugify": "^4.0.1",
@@ -56,8 +57,7 @@
 		"remark-smartypants": "^3.0.3",
 		"server-only": "^0.0.1",
 		"sharp": "^0.35.5",
-		"typesense": "^3.2.0",
-		"valibot": "^1.5.0"
+		"valibot": "^1.6.0"
 	},
 	"devDependencies": {
 		"@eloqnt/cli": "^0.8.0",

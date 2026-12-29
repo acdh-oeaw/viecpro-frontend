@@ -1,23 +1,17 @@
-import { Client } from "typesense";
+import { log } from "@acdh-oeaw/lib";
+import { createTypesenseSearchClient } from "@acdh-oeaw/typesense-lib";
 
 import { env } from "#/config/env.config.ts";
 
-export function createClient(): Client {
-	const client = new Client({
-		apiKey: env.NEXT_PUBLIC_TYPESENSE_SEARCH_API_KEY,
-		// cacheSearchResultsForSeconds: 2 * 60,
-		connectionTimeoutSeconds: 10,
-		nodes: [
-			{
-				host: env.NEXT_PUBLIC_TYPESENSE_HOST,
-				port: env.NEXT_PUBLIC_TYPESENSE_PORT,
-				protocol: env.NEXT_PUBLIC_TYPESENSE_PROTOCOL,
-			},
-		],
-		// useServerSideSearchCache: false,
-	});
+export const clientOptions = {
+	apiKey: env.NEXT_PUBLIC_TYPESENSE_SEARCH_API_KEY,
+	url: `${env.NEXT_PUBLIC_TYPESENSE_PROTOCOL}://${env.NEXT_PUBLIC_TYPESENSE_HOST}:${String(env.NEXT_PUBLIC_TYPESENSE_PORT)}`,
+};
 
-	return client;
-}
-
-export const client = createClient();
+export const client = createTypesenseSearchClient({
+	...clientOptions,
+	/** Omit invalid documents from search results, instead of failing the whole search. */
+	onInvalidDocument({ collection, id, error }) {
+		log.error(`Invalid document "${String(id)}" in "${collection}".`, error.issues);
+	},
+});

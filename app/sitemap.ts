@@ -2,10 +2,18 @@ import { glob } from "node:fs/promises";
 import { join } from "node:path";
 
 import { createUrl } from "@acdh-oeaw/lib";
+import { createTypesenseIndexClient } from "@acdh-oeaw/typesense-lib";
 import type { MetadataRoute } from "next";
 
 import { env } from "#/config/env.config.ts";
-import { client } from "#/lib/typesense/client.ts";
+import { clientOptions } from "#/lib/typesense/client.ts";
+import {
+	courtsCollection,
+	functionsCollection,
+	institutionsCollection,
+	personsCollection,
+	placesCollection,
+} from "#/lib/typesense/collections.ts";
 
 const baseUrl = env.NEXT_PUBLIC_APP_BASE_URL;
 
@@ -47,70 +55,30 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 		routes.push(segments.join("/"));
 	}
 
-	const courts = await client
-		.collections([env.NEXT_PUBLIC_TYPESENSE_COLLECTION_PREFIX, "court"].join(""))
-		.documents()
-		.export({ include_fields: "id" });
+	/** Only the index client supports exporting documents. */
+	const client = createTypesenseIndexClient(clientOptions);
 
-	for (const line of courts.split("\n")) {
-		if (line === "") {
-			continue;
-		}
-		const entry = JSON.parse(line) as { id: string };
-		routes.push(`/courts/${entry.id}`);
-	}
+	const documentRoutes = await Promise.all(
+		(
+			[
+				["courts", courtsCollection],
+				["institutions", institutionsCollection],
+				["persons", personsCollection],
+				["places", placesCollection],
+				["functions", functionsCollection],
+			] as const
+		).map(async ([pathname, collection]) => {
+			const documentRoutes: Array<string> = [];
 
-	const institutions = await client
-		.collections([env.NEXT_PUBLIC_TYPESENSE_COLLECTION_PREFIX, "institution"].join(""))
-		.documents()
-		.export({ include_fields: "id" });
+			for await (const { id } of client.collection(collection).export({ includeFields: ["id"] })) {
+				documentRoutes.push(`/${pathname}/${id}`);
+			}
 
-	for (const line of institutions.split("\n")) {
-		if (line === "") {
-			continue;
-		}
-		const entry = JSON.parse(line) as { id: string };
-		routes.push(`/institutions/${entry.id}`);
-	}
+			return documentRoutes;
+		}),
+	);
 
-	const persons = await client
-		.collections([env.NEXT_PUBLIC_TYPESENSE_COLLECTION_PREFIX, "person"].join(""))
-		.documents()
-		.export({ include_fields: "id" });
-
-	for (const line of persons.split("\n")) {
-		if (line === "") {
-			continue;
-		}
-		const entry = JSON.parse(line) as { id: string };
-		routes.push(`/persons/${entry.id}`);
-	}
-
-	const places = await client
-		.collections([env.NEXT_PUBLIC_TYPESENSE_COLLECTION_PREFIX, "place"].join(""))
-		.documents()
-		.export({ include_fields: "id" });
-
-	for (const line of places.split("\n")) {
-		if (line === "") {
-			continue;
-		}
-		const entry = JSON.parse(line) as { id: string };
-		routes.push(`/places/${entry.id}`);
-	}
-
-	const functions = await client
-		.collections([env.NEXT_PUBLIC_TYPESENSE_COLLECTION_PREFIX, "FunctionalIndex"].join(""))
-		.documents()
-		.export({ include_fields: "id" });
-
-	for (const line of functions.split("\n")) {
-		if (line === "") {
-			continue;
-		}
-		const entry = JSON.parse(line) as { id: string };
-		routes.push(`/functions/${entry.id}`);
-	}
+	routes.push(...documentRoutes.flat());
 
 	const entries = routes.map((pathname) => {
 		return {

@@ -10,7 +10,6 @@ import { SidePanelToggle } from "#/app/(app)/search/_components/side-panel-toggl
 import { SidePanel } from "#/app/(app)/search/_components/side-panel.tsx";
 import type {
 	FacetField,
-	FunctionalIndexSearchResult,
 	SearchFilters,
 	SearchResults,
 } from "#/app/(app)/search/functions/_lib/search.ts";
@@ -23,7 +22,7 @@ interface SearchSidePanelProps {
 	label: string;
 	openLabel: string;
 	searchFilters: SearchFilters;
-	searchResults: SearchResults<FunctionalIndexSearchResult>;
+	searchResults: SearchResults;
 	searchTextFieldLabel: string;
 }
 
@@ -101,7 +100,7 @@ export function SearchSidePanel(props: SearchSidePanelProps): ReactNode {
 					label={fieldOfActivityFacetLabel}
 					name="fieldOfActivity"
 					onFacetChange={onFacetChange}
-					options={searchResults.facets.get("fieldOfActivity")?.values ?? []}
+					options={searchResults.facets.fieldOfActivity}
 					searchFilters={optimisticSearchFilters}
 					selectedKeys={new Set(optimisticSearchFilters.fieldOfActivity)}
 				/>
